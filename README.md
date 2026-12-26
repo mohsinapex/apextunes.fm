@@ -33,18 +33,6 @@ It combines bold typography, immersive album artwork, warm accent colors, intera
 
 ---
 
-## 🖥️ Website Preview
-
-<div align="center">
-
-<img src="./assets/hero-preview.png" alt="ApexTunes Website Hero Section" width="100%" />
-
-<sub>Immersive landing page featuring the interactive music player.</sub>
-
-</div>
-
----
-
 ## ✨ Website Features
 
 <table>
