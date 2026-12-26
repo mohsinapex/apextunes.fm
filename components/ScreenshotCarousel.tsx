@@ -60,8 +60,8 @@ const SAMPLE: Shot[] = [
     { image: "/screenshots/home.jpeg", title: "Home screen" },
     { image: "/screenshots/now-playing.jpeg", title: "Now playing screen" },
     { image: "/screenshots/playlist.jpeg", title: "Playlist screen" },
-    { image: "/screenshots/lyrics.jpeg", title: "Lyrics screen" },
-    { image: "/screenshots/lyrics-punjabi.jpeg", title: "Punjabi lyrics screen" },
+    { image: "/screenshots/lyrics.jpeg", title: "Punjabi lyrics screen" },
+    { image: "/screenshots/lyrics-punjabi.jpeg", title: "Lyrics screen" },
     { image: "/screenshots/about.jpeg", title: "About screen" },
 ]
 

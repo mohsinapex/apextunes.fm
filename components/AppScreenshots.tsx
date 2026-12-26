@@ -7,8 +7,8 @@ const screenshots = [
   { src: '/screenshots/home.jpeg', label: 'Home' },
   { src: '/screenshots/now-playing.jpeg', label: 'Now playing' },
   { src: '/screenshots/playlist.jpeg', label: 'Playlist' },
-  { src: '/screenshots/lyrics.jpeg', label: 'Lyrics' },
-  { src: '/screenshots/lyrics-punjabi.jpeg', label: 'Punjabi lyrics' },
+  { src: '/screenshots/lyrics.jpeg', label: 'Punjabi lyrics' },
+  { src: '/screenshots/lyrics-punjabi.jpeg', label: 'Lyrics' },
   { src: '/screenshots/about.jpeg', label: 'About' }
 ];
 
