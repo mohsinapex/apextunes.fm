@@ -6,7 +6,7 @@
 
 <br/>
 
-[![Live Website](https://img.shields.io/badge/🌐_Live_Website-F47B65?style=for-the-badge&logoColor=white)](www.apextunes.eu.cc)
+[![Live Website](https://img.shields.io/badge/Live_Website-F47B65?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.apextunes.eu.cc)
 [![GitHub](https://img.shields.io/badge/Source_Code-181717?style=for-the-badge&logo=github&logoColor=white)](www.github.com/mohsinapex/ApexTunes)
 [![Download](https://img.shields.io/badge/Download_App-3DDC84?style=for-the-badge&logo=android&logoColor=white)](www.github.com/mohsinapex/ApexTunes/releases)
 
