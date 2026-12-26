@@ -88,57 +88,6 @@ An expandable FAQ section covering common questions about ApexTunes.
 
 ---
 
-## 🎨 Design & Visual Experience
-
-### Hero Section
-
-<img src="./assets/hero-preview.png" alt="Hero Section" width="100%" />
-
-- Bold, music-inspired typography
-- Album artwork background
-- Interactive player interface
-- Coral accent color palette
-- Direct download and GitHub navigation
-
-### Synced Lyrics
-
-<img src="./assets/lyrics-preview.png" alt="Lyrics Preview" width="100%" />
-
-- Highlighted active lyrics
-- Immersive typography
-- Music-inspired visual transitions
-- Focused reading experience
-
-### Inside ApexTunes
-
-<img src="./assets/app-showcase.png" alt="Application Showcase" width="100%" />
-
-Explore the application's interface:
-
-- Home screen
-- Now playing
-- Playlists
-- Synced lyrics
-- Punjabi lyrics
-- About page
-
-### Release & Download
-
-<img src="./assets/release-preview.png" alt="Release Section" width="100%" />
-
-- Latest release information
-- APK package size
-- Android compatibility
-- Download statistics
-- QR code installation
-- Release notes
-
-### FAQ & Developer Section
-
-<img src="./assets/faq-preview.png" alt="FAQ and Developer Section" width="100%" />
-
----
-
 ## 📱 About ApexTunes
 
 ApexTunes is an open-source Android music player built around a simple idea: a clean listening experience without ads.
@@ -153,42 +102,6 @@ ApexTunes is an open-source Android music player built around a simple idea: a c
 | ❤️ Favorites | Keep your favorite tracks close |
 | 📂 Playlists | Organize your listening experience |
 | 🌐 Open source | Explore and contribute to the project |
-
----
-
-## 🚀 Getting Started
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-```
-
-### Navigate to the Project
-
-```bash
-cd YOUR_REPOSITORY
-```
-
-### Run Locally
-
-Open the project in your preferred code editor and follow the local development instructions for the website's framework.
-
----
-
-## 📂 Project Structure
-
-```text
-ApexTunes-Website/
-├── assets/
-│   ├── hero-preview.png
-│   ├── lyrics-preview.png
-│   ├── app-showcase.png
-│   ├── release-preview.png
-│   └── faq-preview.png
-├── README.md
-└── LICENSE
-```
 
 ---
 
@@ -247,7 +160,7 @@ Found a bug or have an idea?
 
 <div align="center">
 
-<img src="https://github.com/YOUR_USERNAME.png" width="100" style="border-radius:50%;" alt="Developer Profile" />
+<img src="https://github.com/mohsinapex.png" width="100" style="border-radius:50%;" alt="Developer Profile" />
 
 ### Mohsin Raza
 
