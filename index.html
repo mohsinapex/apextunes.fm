@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ApexTunes - Music Streaming for Android</title>
+    <meta
+      name="description"
+      content="ApexTunes is a modern Android music streaming client with offline playback, ad-free listening, and privacy-first controls."
+    />
+    <link rel="icon" type="image/png" href="/appicon-no-bg.png" />
+    <link rel="shortcut icon" type="image/png" href="/appicon-no-bg.png" />
+    <link rel="apple-touch-icon" href="/appicon-no-bg.png" />
+    <link rel="stylesheet" href="system.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-background" aria-hidden="true"></div>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="appicon.png" alt="ApexTunes logo" />
+          <div>
+            <p class="eyebrow">ApexTunes</p>
+            <h1>Enhanced music streaming for Android</h1>
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#download">Download</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" id="home">
+          <div class="hero-copy">
+            <p class="hero-label">New release</p>
+            <h2>Your music, stored and streamed with privacy.</h2>
+            <p class="hero-text">
+              ApexTunes delivers fast offline playback, ad-free listening, and a clean Android-first experience for modern listeners.
+            </p>
+            <div class="hero-actions">
+              <button id="hero-download-button" class="button button-primary" type="button">Download APK</button>
+              <a class="button button-secondary" href="https://github.com/mohsinapex/ApexTunes" target="_blank" rel="noreferrer">GitHub</a>
+              <a class="button button-secondary" href="https://whatsapp.com/channel/0029VbD7VcTKbYMDv9CGcB1E" target="_blank" rel="noreferrer noopener">Join WhatsApp</a>
+            </div>
+            <div class="hero-links">
+              <a href="https://github.com/mohsinapex/ApexTunes/releases" target="_blank" rel="noreferrer">Releases</a>
+              <a href="#screenshots">Screenshots</a>
+              <a href="#faq">FAQ</a>
+            </div>
+          </div>
+
+          <div class="hero-visual" id="screenshots">
+            <div class="screenshot-stage" role="group" aria-label="ApexTunes app screenshots. Drag to browse, or use the arrow keys." tabindex="0">
+              <button class="screenshot-card active" type="button" data-index="0" aria-label="Show Home screen" aria-pressed="true">
+                <img class="screenshot-image" src="public/screenshots/home.jpeg" alt="ApexTunes Home screen" draggable="false" />
+                <span class="screen-tag">Home</span>
+              </button>
+              <button class="screenshot-card" type="button" data-index="1" aria-label="Show Now Playing screen" aria-pressed="false" tabindex="-1">
+                <img class="screenshot-image" src="public/screenshots/now-playing.jpeg" alt="ApexTunes Now Playing screen" draggable="false" />
+                <span class="screen-tag">Now Playing</span>
+              </button>
+              <button class="screenshot-card" type="button" data-index="2" aria-label="Show Playlist screen" aria-pressed="false" tabindex="-1">
+                <img class="screenshot-image" src="public/screenshots/playlist.jpeg" alt="ApexTunes Playlist screen" draggable="false" />
+                <span class="screen-tag">Playlist</span>
+              </button>
+              <button class="screenshot-card" type="button" data-index="3" aria-label="Show Lyrics screen" aria-pressed="false" tabindex="-1">
+                <img class="screenshot-image" src="public/screenshots/lyrics.jpeg" alt="ApexTunes Lyrics screen" draggable="false" />
+                <span class="screen-tag">Lyrics</span>
+              </button>
+              <button class="screenshot-card" type="button" data-index="4" aria-label="Show Punjabi Lyrics screen" aria-pressed="false" tabindex="-1">
+                <img class="screenshot-image" src="public/screenshots/lyrics-punjabi.jpeg" alt="ApexTunes Punjabi Lyrics screen" draggable="false" />
+                <span class="screen-tag">Lyrics</span>
+              </button>
+              <button class="screenshot-card" type="button" data-index="5" aria-label="Show About screen" aria-pressed="false" tabindex="-1">
+                <img class="screenshot-image" src="public/screenshots/about.jpeg" alt="ApexTunes About screen" draggable="false" />
+                <span class="screen-tag">About</span>
+              </button>
+            </div>
+            <div class="slider-controls" role="group" aria-label="Choose an app screenshot">
+              <button class="dot active" data-index="0" aria-label="Show Home screenshot" aria-pressed="true"></button>
+              <button class="dot" data-index="1" aria-label="Show Now Playing screenshot" aria-pressed="false"></button>
+              <button class="dot" data-index="2" aria-label="Show Playlist screenshot" aria-pressed="false"></button>
+              <button class="dot" data-index="3" aria-label="Show Lyrics screenshot" aria-pressed="false"></button>
+              <button class="dot" data-index="4" aria-label="Show Punjabi Lyrics screenshot" aria-pressed="false"></button>
+              <button class="dot" data-index="5" aria-label="Show About screenshot" aria-pressed="false"></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="App highlights">
+          <article>
+            <span id="download-count">—</span>
+            <p>Downloads</p>
+          </article>
+          <article>
+            <span id="repo-stars">—</span>
+            <p>GitHub Stars</p>
+          </article>
+          <article>
+            <span id="release-count">—</span>
+            <p>Releases</p>
+          </article>
+          <article>
+            <span id="contributor-count">—</span>
+            <p>Contributors</p>
+          </article>
+        </section>
+
+        <section class="section" id="features">
+          <div class="section-head">
+            <p class="eyebrow">Features</p>
+            <h2>Designed for modern listening.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-card-primary">
+              <h3>Stream millions of songs</h3>
+              <p>Discover music instantly and play without friction.</p>
+            </article>
+            <article class="feature-card feature-card-wide">
+              <h3>Offline playback</h3>
+              <p>Download tracks and listen when you're offline.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Completely Ad-Free</h3>
+              <p>Enjoy music without interruptions or sponsored content.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Background playback</h3>
+              <p>Keep music playing while you switch apps or lock your phone.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Material You inspired UI</h3>
+              <p>A clean, elegant Android interface with subtle motion.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Privacy friendly</h3>
+              <p>No forced sign-in and no data collection by default.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section section-split" id="download">
+          <div class="panel">
+            <p class="eyebrow">Download</p>
+            <h2>Get ApexTunes now.</h2>
+            <p>Latest stable release with APK download, release notes, and version details. All ready to install on Android.</p>
+            <div class="panel-grid">
+              <div>
+                <span>Version</span>
+                <strong id="latest-version">—</strong>
+              </div>
+              <div>
+                <span>Size</span>
+                <strong id="release-size">—</strong>
+              </div>
+              <div>
+                <span>Android</span>
+                <strong>8.0+</strong>
+              </div>
+              <div>
+                <span>Release</span>
+                <strong>Stable</strong>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button id="apk-download-button" class="button button-primary" type="button">Download APK</button>
+              <a class="button button-secondary" href="https://github.com/mohsinapex/ApexTunes" target="_blank" rel="noreferrer">GitHub</a>
+              <noscript>
+                <div style="margin-top:10px">
+                  <a class="button button-primary" href="https://github.com/mohsinapex/ApexTunes/releases/download/v1.0.0/ApexTunes.apk">Download APK (No JS)</a>
+                </div>
+              </noscript>
+            </div>
+          </div>
+          <div class="panel panel-glow">
+            <div class="release-card">
+              <p class="release-title">Latest release</p>
+              <strong id="latest-release-summary">Loading latest release...</strong>
+              <p id="release-notes">Checking GitHub for release details.</p>
+              <p id="repo-status" class="repo-status">Fetching data from GitHub...</p>
+            </div>
+            <div class="qr-block">
+              <div class="qr-placeholder">
+                <img src="apextunes-qr.png" alt="ApexTunes QR code" />
+              </div>
+              <p>Scan to download the latest APK.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section developer-section" id="developer">
+          <div class="section-head">
+            <h2> Meet the Developer</h2>
+          </div>
+          <div class="developer-grid">
+            <div class="developer-card">
+              <img class="developer-photo" src="dev-dp.jpeg" alt="Mohsin Raza" />
+              <div>
+                <p class="eyebrow">Developer</p>
+                <h3>Mohsin Raza</h3>
+                <p>Full Stack Software Engineer and Open Source Enthusiast. Passionate about building privacy-friendly apps and contributing to the open-source community.
+                </p>
+                <div class="developer-links">
+                  <a class="button button-secondary button-icon" href="https://github.com/mohsinapex" target="_blank" rel="noreferrer" aria-label="Open GitHub profile">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="20" height="20" fill="currentColor">
+                      <path d="M12 0.297C5.37 0.297 0 5.667 0 12.297c0 5.297 3.438 9.797 8.205 11.387.6.113.82-.26.82-.577 0-.285-.01-1.04-.015-2.04-3.338.727-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.73.082-.73 1.205.085 1.84 1.24 1.84 1.24 1.07 1.835 2.81 1.305 3.495.998.108-.776.42-1.305.762-1.605-2.665-.305-5.466-1.335-5.466-5.93 0-1.31.468-2.382 1.235-3.22-.124-.305-.535-1.53.115-3.185 0 0 1.005-.322 3.3 1.23a11.52 11.52 0 013.005-.405c1.02.005 2.045.138 3.005.405 2.29-1.552 3.295-1.23 3.295-1.23.655 1.655.245 2.88.12 3.185.77.84 1.235 1.91 1.235 3.22 0 4.61-2.805 5.625-5.475 5.92.43.37.81 1.102.81 2.222 0 1.606-.015 2.896-.015 3.286 0 .32.21.695.825.577C20.565 22.087 24 17.587 24 12.297 24 5.667 18.63.297 12 .297z"/>
+                    </svg>
+                  </a>
+                  <a class="button button-secondary button-icon" href="https://t.me/mohsinapex" target="_blank" rel="noreferrer" aria-label="Open Telegram profile">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="20" height="20" fill="currentColor">
+                      <path d="M12 0C5.373 0 0 5.373 0 12c0 6.627 5.373 12 12 12 6.628 0 12-5.373 12-12C24 5.373 18.628 0 12 0Zm5.097 8.902L16.02 17.23c-.163.722-.587.9-1.19.56l-2.847-2.1-1.373 1.32c-.153.153-.282.282-.578.282l.208-2.945 5.366-4.847c.234-.208-.05-.323-.363-.115L7.84 12.348 3.9 11.215C3.198 11 3.18 10.6 4.094 10.26l12.003-4.63c.606-.24 1.14.15.998.572Z"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <p class="eyebrow">Comparison</p>
+            <h2>Why choose ApexTunes?</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>ApexTunes</th>
+                  <th>Spotify Free</th>
+                  <th>YouTube Music</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ad-free</td>
+                  <td>Yes</td>
+                  <td>No</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td>Offline playback</td>
+                  <td>Yes</td>
+                  <td>Limited</td>
+                  <td>Limited</td>
+                </tr>
+                <tr>
+                  <td>Login required</td>
+                  <td>No</td>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>Open source</td>
+                  <td>Yes</td>
+                  <td>No</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td>Data privacy</td>
+                  <td>High</td>
+                  <td>Medium</td>
+                  <td>Medium</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="faq">
+          <div class="section-head">
+            <p class="eyebrow">FAQ</p>
+            <h2>Common questions answered.</h2>
+          </div>
+          <div class="faq-grid">
+            <div class="faq-item">
+              <button class="faq-question" type="button">Is ApexTunes free?</button>
+              <div class="faq-answer"><p>Yes. ApexTunes is free to download and use without hidden fees.</p></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">Does it contain ads?</button>
+              <div class="faq-answer"><p>No. The app is designed to provide an ad-free listening experience.</p></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">Does it require login?</button>
+              <div class="faq-answer"><p>No login is required to use ApexTunes. Your music stays private.</p></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">Is it open source?</button>
+              <div class="faq-answer"><p>Yes. ApexTunes is open source and available on GitHub.</p></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">Where can I report bugs?</button>
+              <div class="faq-answer"><p>Report issues at the GitHub repo or email support at <a href="www.t.me/mohsinapex">Telegram</a>.</p></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Made with ♥ by Mohsin Raza • GPL-3.0 License</p>
+        <div class="footer-links">
+          <a href="https://github.com/mohsinapex/ApexTunes" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="mailto:mohsinapexx@gmail.com">Email</a>
+        </div>
+      </footer>
+    </div>
+
+    <button class="scroll-top" id="scrollTop">↑</button>
+    <script src="script.js"></script>
+  </body>
+</html>
