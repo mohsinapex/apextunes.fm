@@ -123,7 +123,7 @@ Whether it's fixing a bug, improving the design, or suggesting a new feature, yo
 
 Found a bug or have an idea?
 
-[![Report an Issue](https://img.shields.io/badge/Report_an_Issue-F47B65?style=for-the-badge&logo=github&logoColor=white)](www.github.com/mohsinapex/ApexTunes/issues)
+[![Report an Issue](https://img.shields.io/badge/Report_an_Issue-F47B65?style=for-the-badge&logo=github&logoColor=white)](https://www.github.com/mohsinapex/ApexTunes/issues)
 
 ---
 
