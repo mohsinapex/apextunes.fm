@@ -1,362 +1,396 @@
-const dots = document.querySelectorAll('.dot');
-const screenshots = document.querySelectorAll('.screenshot-card');
-const faqItems = document.querySelectorAll('.faq-item');
-const scrollTop = document.getElementById('scrollTop');
-const screenshotStage = document.querySelector('.screenshot-stage');
-const repoStars = document.getElementById('repo-stars');
-const downloadCount = document.getElementById('download-count');
-const releaseCount = document.getElementById('release-count');
-const contributorCount = document.getElementById('contributor-count');
-const latestVersion = document.getElementById('latest-version');
-const releaseSize = document.getElementById('release-size');
-const latestReleaseSummary = document.getElementById('latest-release-summary');
-const releaseNotes = document.getElementById('release-notes');
-const apkDownloadButton = document.getElementById('apk-download-button');
-const heroDownloadButton = document.getElementById('hero-download-button');
-const repoStatus = document.getElementById('repo-status');
-// Use the exact release APK URL requested by the user so clicks start a direct download.
-let apkDownloadUrl = 'https://github.com/mohsinapex/ApexTunes/releases/download/v1.0.0/ApexTunes.apk';
+(() => {
+  'use strict';
 
-let activeIndex = 0;
+  const OWNER = 'mohsinapex';
+  const REPO = 'ApexTunes';
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases/latest`;
+  const AUDIO_FALLBACK_DURATION = 294.426;
 
-function setScreenshot(index) {
-  const count = screenshots.length;
-  if (!count) return;
-  activeIndex = ((index % count) + count) % count;
-  const spread = screenshotStage ? Math.min(screenshotStage.clientWidth * 0.28, 145) : 120;
-
-  screenshots.forEach((card) => {
-    const cardIndex = Number(card.dataset.index);
-    const isActive = cardIndex === activeIndex;
-    const middle = Math.floor(count / 2);
-    const offset = ((cardIndex - activeIndex + count + middle) % count) - middle;
-    const distance = Math.abs(offset);
-    const sign = Math.sign(offset);
-    const x = distance === 1 ? spread * sign : distance === 2 ? spread * 1.28 * sign : 0;
-    const y = distance === 1 ? 12 : distance === 2 ? 25 : distance === 0 ? 0 : -20;
-    const scale = distance === 0 ? 1 : distance === 1 ? 0.8 : distance === 2 ? 0.62 : 0.48;
-    const opacity = distance === 0 ? 1 : distance === 1 ? 0.88 : distance === 2 ? 0.58 : 0.2;
-
-    card.classList.toggle('active', isActive);
-    card.setAttribute('aria-pressed', String(isActive));
-    card.setAttribute('aria-hidden', String(!isActive));
-    card.tabIndex = isActive ? 0 : -1;
-    card.style.setProperty('--card-x', `${x}px`);
-    card.style.setProperty('--card-y', `${y}px`);
-    card.style.setProperty('--card-scale', String(scale));
-    card.style.setProperty('--card-rotate', `${offset * 6}deg`);
-    card.style.setProperty('--card-opacity', String(opacity));
-    card.style.setProperty('--card-z', String(count - distance));
-  });
-  dots.forEach((dot) => {
-    const isActive = Number(dot.dataset.index) === activeIndex;
-    dot.classList.toggle('active', isActive);
-    dot.setAttribute('aria-pressed', String(isActive));
-  });
-  if (screenshotStage) {
-    const activeCard = screenshots[activeIndex];
-    screenshotStage.setAttribute('aria-label', `ApexTunes screenshots. ${activeCard.getAttribute('aria-label')}. Drag to browse, or use the arrow keys.`);
-  }
-}
-
-dots.forEach((button) => {
-  button.addEventListener('click', () => setScreenshot(Number(button.dataset.index)));
-});
-
-screenshots.forEach((button) => {
-  button.addEventListener('click', () => setScreenshot(Number(button.dataset.index)));
-});
-
-if (screenshotStage) {
-  let pointerStart = null;
-  let pressedIndex = null;
-  let dragged = false;
-
-  screenshotStage.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      setScreenshot(activeIndex + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-  });
-
-  screenshotStage.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    pointerStart = event.clientX;
-    pressedIndex = event.target.closest('.screenshot-card')
-      ? Number(event.target.closest('.screenshot-card').dataset.index)
-      : null;
-    dragged = false;
-    screenshotStage.dataset.held = 'true';
-    screenshotStage.setPointerCapture(event.pointerId);
-  });
-
-  screenshotStage.addEventListener('pointermove', (event) => {
-    if (pointerStart !== null && Math.abs(event.clientX - pointerStart) > 8) dragged = true;
-  });
-
-  const finishPointer = (event) => {
-    if (pointerStart === null) return;
-    const distance = event.clientX - pointerStart;
-    screenshotStage.dataset.held = 'false';
-    if (dragged && Math.abs(distance) > 35) {
-      setScreenshot(activeIndex + (distance < 0 ? 1 : -1));
-    } else if (pressedIndex !== null) {
-      setScreenshot(pressedIndex);
-    }
-    pointerStart = null;
-    pressedIndex = null;
+  const formatTime = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const wholeSeconds = Math.floor(seconds);
+    return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, '0')}`;
   };
 
-  screenshotStage.addEventListener('pointerup', finishPointer);
-  screenshotStage.addEventListener('pointercancel', () => {
-    pointerStart = null;
-    pressedIndex = null;
-    screenshotStage.dataset.held = 'false';
-  });
+  const formatNumber = (number) => Number(number || 0).toLocaleString();
 
-  window.addEventListener('resize', () => setScreenshot(activeIndex));
-  setScreenshot(activeIndex);
-}
-
-function nextScreenshot() {
-  const nextIndex = (activeIndex + 1) % screenshots.length;
-  setScreenshot(nextIndex);
-}
-
-if (screenshots.length > 1) {
-  setInterval(nextScreenshot, 5200);
-}
-
-faqItems.forEach((item) => {
-  const button = item.querySelector('.faq-question');
-  button.addEventListener('click', () => {
-    const isOpen = item.classList.contains('active');
-    faqItems.forEach((other) => other.classList.remove('active'));
-    if (!isOpen) item.classList.add('active');
-  });
-});
-
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 360) {
-    scrollTop.classList.add('visible');
-  } else {
-    scrollTop.classList.remove('visible');
-  }
-});
-
-scrollTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-async function fetchJson(url) {
-  const response = await fetch(url, {
-    mode: 'cors',
-    headers: {
-      Accept: 'application/vnd.github+json'
+  const formatBytes = (bytes) => {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '24.1 MB';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit += 1;
     }
-  });
+    return `${size.toFixed(1)} ${units[unit]}`;
+  };
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`);
+  const setText = (selector, value) => {
+    document.querySelectorAll(selector).forEach((element) => {
+      element.textContent = value;
+    });
+  };
+
+  function initMobileMenu() {
+    const button = document.querySelector('.menu-button');
+    const menu = document.querySelector('#mobile-nav');
+    if (!button || !menu) return;
+
+    const close = () => {
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Open navigation menu');
+      menu.hidden = true;
+    };
+
+    button.addEventListener('click', () => {
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!isOpen));
+      button.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+      menu.hidden = isOpen;
+    });
+
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.hidden && !menu.contains(event.target) && !button.contains(event.target)) close();
+    });
   }
 
-  return response.json();
-}
+  function initPlayer() {
+    const audio = document.querySelector('[data-audio]');
+    const playButton = document.querySelector('[data-play]');
+    const progress = document.querySelector('.progress');
+    const currentTime = document.querySelector('[data-current-time]');
+    const totalTime = document.querySelector('[data-total-time]');
+    const likeButton = document.querySelector('.player-like');
+    if (!audio || !playButton || !progress || !currentTime || !totalTime) return;
 
-async function fetchResponse(url) {
-  const response = await fetch(url, {
-    mode: 'cors',
-    headers: {
-      Accept: 'application/vnd.github+json'
-    }
-  });
+    let duration = AUDIO_FALLBACK_DURATION;
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`);
-  }
+    const updateDuration = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) duration = audio.duration;
+      progress.max = String(duration);
+      totalTime.textContent = formatTime(duration);
+      progress.setAttribute('aria-valuetext', `${formatTime(audio.currentTime)} of ${formatTime(duration)}`);
+      updateProgress();
+    };
 
-  return response;
-}
+    const updateProgress = () => {
+      const now = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      currentTime.textContent = formatTime(now);
+      progress.value = String(Math.min(now, duration));
+      const percent = duration > 0 ? Math.min(100, (now / duration) * 100) : 0;
+      progress.style.setProperty('--played', `${percent}%`);
+      progress.setAttribute('aria-valuetext', `${formatTime(now)} of ${formatTime(duration)}`);
+    };
 
-function parseCountFromLinkHeader(linkHeader, fallback) {
-  if (!linkHeader) {
-    return fallback;
-  }
-  // Accept either ?page= or &page= patterns used in GitHub Link headers
-  const lastMatch = linkHeader.match(/[?&]page=(\d+)>; rel="last"/);
-  if (lastMatch) {
-    return Number(lastMatch[1]);
-  }
+    const updatePlaybackButton = () => {
+      const playing = !audio.paused && !audio.ended;
+      playButton.classList.toggle('is-playing', playing);
+      playButton.setAttribute('aria-pressed', String(playing));
+      playButton.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+    };
 
-  const nextMatch = linkHeader.match(/&page=(\d+)>; rel="next"/);
-  return nextMatch ? Number(nextMatch[1]) : fallback;
-}
-
-async function fetchViaFallback(url) {
-  const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-  const response = await fetch(proxyUrl, { mode: 'cors' });
-  if (!response.ok) {
-    throw new Error(`Fallback HTTP ${response.status} ${response.statusText}`);
-  }
-  const wrapper = await response.json();
-  return JSON.parse(wrapper.contents);
-}
-
-function setFallbackValues() {
-  repoStatus.textContent = 'Live GitHub data is unavailable; showing fallback values.';
-  repoStars.textContent = '100+';
-  downloadCount.textContent = '1K+';
-  releaseCount.textContent = '4';
-  contributorCount.textContent = '3';
-  latestVersion.textContent = 'v1.0.0';
-  releaseSize.textContent = '19.7 MB';
-  latestReleaseSummary.textContent = 'v1.0.0 — Aug 3, 2026';
-  releaseNotes.textContent = 'Open the site from a web server or update this page to use a server-side proxy for live GitHub data.';
-  // Fallback to the requested release APK URL.
-  apkDownloadUrl = 'https://github.com/mohsinapex/ApexTunes/releases/download/v1.0.0/ApexTunes.apk';
-}
-
-function startApkDownload() {
-  if (!apkDownloadUrl) {
-    repoStatus.textContent = 'APK download is not ready yet. Please try again shortly.';
-    return;
-  }
-
-  const anchor = document.createElement('a');
-  anchor.href = apkDownloadUrl;
-  anchor.target = '_blank';
-  anchor.rel = 'noreferrer noopener';
-  anchor.style.display = 'none';
-
-  if (/\.apk$/i.test(apkDownloadUrl)) {
-    anchor.setAttribute('download', 'ApexTunes-latest.apk');
-  }
-
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-}
-
-if (apkDownloadButton) {
-  apkDownloadButton.addEventListener('click', startApkDownload);
-}
-
-if (heroDownloadButton) {
-  heroDownloadButton.addEventListener('click', startApkDownload);
-}
-
-async function fetchGitHubRelease() {
-  const repoUrl = 'https://api.github.com/repos/mohsinapex/ApexTunes';
-  const releaseUrl = 'https://api.github.com/repos/mohsinapex/ApexTunes/releases/latest';
-  const releaseListUrl = `${repoUrl}/releases?per_page=100`;
-  const contributorsUrl = `${repoUrl}/contributors?per_page=100&anon=true`;
-  const useFallback = window.location.protocol === 'file:';
-
-  // Show loading state and note when previewing from disk
-  repoStatus.textContent = 'Loading GitHub data...';
-  latestVersion.textContent = 'Loading...';
-  releaseSize.textContent = 'Loading...';
-  downloadCount.textContent = 'Loading...';
-  repoStars.textContent = 'Loading...';
-  releaseCount.textContent = 'Loading...';
-  contributorCount.textContent = 'Loading...';
-
-  if (useFallback) {
-    repoStatus.textContent = 'Previewing from disk; live GitHub API may be blocked. Trying proxy fallback.';
-    console.info('Running in file: preview mode, will try proxy fallback for GitHub requests');
-  }
-
-  try {
-    let repoData;
-    let releaseData;
-    let releaseCountValue = '—';
-    let contributorCountValue = '—';
-
-    try {
-      if (useFallback) {
-        throw new Error('Using fallback proxy for local preview');
+    playButton.addEventListener('click', async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+        } catch {
+          updatePlaybackButton();
+        }
+      } else {
+        audio.pause();
       }
+    });
 
-      repoData = await fetchJson(repoUrl);
-      releaseData = await fetchJson(releaseUrl);
-      console.debug('GitHub repoData:', repoData);
-      console.debug('GitHub releaseData:', releaseData);
+    document.querySelector('[data-restart]')?.addEventListener('click', () => {
+      audio.currentTime = 0;
+      updateProgress();
+    });
 
-      const releaseListData = await fetchJson(releaseListUrl);
-      releaseCountValue = Array.isArray(releaseListData) ? releaseListData.length : '—';
+    document.querySelector('[data-end]')?.addEventListener('click', () => {
+      audio.currentTime = duration;
+      updateProgress();
+    });
 
-      const contributorsData = await fetchJson(contributorsUrl);
-      contributorCountValue = Array.isArray(contributorsData) ? contributorsData.length : '—';
+    progress.addEventListener('input', () => {
+      audio.currentTime = Number(progress.value);
+      updateProgress();
+    });
 
-      console.debug('releaseList length:', releaseCountValue, 'contributors length:', contributorCountValue);
+    audio.addEventListener('loadedmetadata', updateDuration);
+    audio.addEventListener('durationchange', updateDuration);
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('play', updatePlaybackButton);
+    audio.addEventListener('pause', updatePlaybackButton);
+    audio.addEventListener('ended', updatePlaybackButton);
 
-      repoStatus.textContent = 'Loaded live data from GitHub.';
-    } catch (primaryError) {
-      console.warn('Primary GitHub fetch failed:', primaryError);
-      repoStatus.textContent = 'Direct GitHub fetch failed; using proxy fallback.';
-      // Attempt to load via proxy fallback for local previews or CORS failures
-      repoData = await fetchViaFallback(repoUrl);
-      releaseData = await fetchViaFallback(releaseUrl);
+    likeButton?.addEventListener('click', () => {
+      const liked = likeButton.getAttribute('aria-pressed') === 'true';
+      likeButton.setAttribute('aria-pressed', String(!liked));
+      likeButton.setAttribute('aria-label', liked ? 'Add to favourites' : 'Remove from favourites');
+    });
 
-      const releaseListData = await fetchViaFallback(releaseListUrl);
-      releaseCountValue = Array.isArray(releaseListData) ? releaseListData.length : '—';
+    updateDuration();
+    updatePlaybackButton();
+  }
 
-      const contributorsData = await fetchViaFallback(contributorsUrl);
-      contributorCountValue = Array.isArray(contributorsData) ? contributorsData.length : '—';
+  function initLyrics() {
+    const lines = [
+      'The winner takes it all (takes it all)',
+      'The loser has to fall (has to fall)',
+      "It's simple, and it's plain (yes, it's plain)",
+      'Why should I complain? (Why complain?)'
+    ];
+    const container = document.querySelector('.lyrics-lines');
+    if (!container) return;
 
-      console.debug('Proxy fallback repoData:', repoData);
-      repoStatus.textContent = 'Loaded GitHub data through proxy.';
+    let activeLine = 1;
+    let activeWord = 0;
+
+    const render = () => {
+      container.replaceChildren(...lines.map((line, lineIndex) => {
+        const paragraph = document.createElement('p');
+        if (lineIndex === activeLine) paragraph.classList.add('active');
+        else if (lineIndex < activeLine) paragraph.classList.add('passed');
+        const words = line.split(' ');
+        words.forEach((word, wordIndex) => {
+          const span = document.createElement('span');
+          span.className = 'word';
+          span.textContent = word;
+          if (lineIndex === activeLine && wordIndex < activeWord) span.classList.add('sung');
+          if (lineIndex === activeLine && wordIndex === activeWord) span.classList.add('singing');
+          paragraph.append(span);
+        });
+        return paragraph;
+      }));
+    };
+
+    render();
+    window.setInterval(() => {
+      activeWord = 0;
+      activeLine = (activeLine + 1) % lines.length;
+      render();
+    }, 4600);
+    window.setInterval(() => {
+      const wordCount = lines[activeLine].split(' ').length;
+      if (activeWord < wordCount) {
+        activeWord += 1;
+        render();
+      }
+    }, 480);
+  }
+
+  function initScreenshotGallery() {
+    const gallery = document.querySelector('[data-gallery]');
+    if (!gallery) return;
+    const move = (direction) => {
+      const firstCard = gallery.querySelector('figure');
+      const gap = Number.parseFloat(getComputedStyle(gallery).columnGap) || 14;
+      gallery.scrollBy({ left: direction * ((firstCard?.getBoundingClientRect().width || 220) + gap), behavior: 'smooth' });
+    };
+    document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => move(-1));
+    document.querySelector('[data-gallery-next]')?.addEventListener('click', () => move(1));
+  }
+
+  function initFaqTextAnimation() {
+    document.querySelectorAll('.faq-list details p').forEach((paragraph) => {
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+      let wordIndex = 0;
+      textNodes.forEach((textNode) => {
+        const parts = textNode.textContent.match(/\s+|\S+/g);
+        if (!parts) return;
+
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part) => {
+          if (/^\s+$/.test(part)) {
+            fragment.append(document.createTextNode(part));
+            return;
+          }
+
+          const word = document.createElement('span');
+          word.className = 'faq-word';
+          word.style.setProperty('--word-delay', `${wordIndex * 24}ms`);
+          word.textContent = part;
+          fragment.append(word);
+          wordIndex += 1;
+        });
+        textNode.parentNode.replaceChild(fragment, textNode);
+      });
+    });
+  }
+
+  function initCursor() {
+    const pointerMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const cursor = document.querySelector('.custom-cursor');
+    if (!pointerMedia.matches || !cursor) return;
+    document.documentElement.classList.add('custom-cursor-enabled');
+
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      cursor.style.setProperty('--cursor-x', `${event.clientX}px`);
+      cursor.style.setProperty('--cursor-y', `${event.clientY}px`);
+      cursor.dataset.visible = 'true';
+      const target = event.target instanceof Element ? event.target : null;
+      cursor.dataset.hovering = String(Boolean(target?.closest('a, button, [role="button"], input, select, textarea, summary, [data-cursor-hover]')));
+    }, { passive: true });
+
+    const leave = () => {
+      cursor.dataset.visible = 'false';
+      cursor.dataset.hovering = 'false';
+      cursor.dataset.pressed = 'false';
+    };
+    window.addEventListener('pointerleave', leave);
+    window.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') cursor.dataset.pressed = 'true';
+    }, { passive: true });
+    window.addEventListener('pointerup', () => { cursor.dataset.pressed = 'false'; }, { passive: true });
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
     }
+    const input = document.createElement('textarea');
+    input.value = text;
+    input.setAttribute('readonly', '');
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.append(input);
+    input.select();
+    const copied = document.execCommand('copy');
+    input.remove();
+    if (!copied) throw new Error('Clipboard copy is unavailable');
+  }
 
-    const apkAsset = (releaseData.assets || []).find((asset) => asset.name.endsWith('.apk'));
+  function initCopyLink() {
+    const button = document.querySelector('[data-copy-link]');
+    if (!button) return;
+    const label = button.querySelector('span');
+    const status = document.querySelector('.copy-status');
+    let resetTimer;
 
-    // Try to fetch the full release list to compute aggregated APK downloads and accurate release count
-    let releaseListAll = [];
-    try {
-      releaseListAll = await fetchJson(releaseListUrl);
-    } catch (listErr) {
+    button.addEventListener('click', async () => {
+      const link = document.querySelector('[data-apk-link]')?.href || RELEASES_URL;
       try {
-        releaseListAll = await fetchViaFallback(releaseListUrl);
-      } catch (fallbackErr) {
-        console.warn('Could not fetch full release list for totals:', listErr, fallbackErr);
-        releaseListAll = [];
+        await copyText(link);
+        button.classList.add('copied');
+        if (label) label.textContent = 'Copied!';
+        if (status) status.textContent = 'Download link copied to clipboard.';
+      } catch {
+        if (status) status.textContent = 'Could not copy the link. Open the release page to download.';
+      }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.classList.remove('copied');
+        if (label) label.textContent = 'Copy direct link';
+        if (status) status.textContent = '';
+      }, 1800);
+    });
+  }
+
+  function countFromLinkHeader(header, fallback) {
+    if (!header) return fallback;
+    const lastPage = header.match(/[?&]page=(\d+)[^>]*>;\s*rel="last"/);
+    const nextPage = header.match(/[?&]page=(\d+)[^>]*>;\s*rel="next"/);
+    return Number(lastPage?.[1] || nextPage?.[1] || fallback);
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) throw new Error(`GitHub request failed (${response.status})`);
+    return response;
+  }
+
+  async function initGithubData() {
+    const results = await Promise.allSettled([
+      fetchJson(`${API}/releases?per_page=100`),
+      fetchJson(API),
+      fetchJson(`${API}/contributors?per_page=1&anon=true`),
+      fetchJson(`https://api.github.com/users/${OWNER}`)
+    ]);
+
+    const [releasesResult, repoResult, contributorsResult, userResult] = results;
+    let apkUrl = RELEASES_URL;
+    let releaseUrl = RELEASES_URL;
+    let version = 'v1.0.1';
+
+    if (releasesResult.status === 'fulfilled') {
+      const response = releasesResult.value;
+      try {
+        const releases = await response.json();
+        const latest = releases.find((release) => !release.draft && !release.prerelease) || releases[0];
+        const apkAssets = releases.flatMap((release) => release.assets || []).filter((asset) => asset.name.toLowerCase().endsWith('.apk'));
+        const latestApk = (latest?.assets || []).find((asset) => asset.name.toLowerCase().endsWith('.apk')) || apkAssets[0];
+        const totalDownloads = apkAssets.reduce((sum, asset) => sum + (asset.download_count || 0), 0);
+
+        if (latest) {
+          version = latest.tag_name || version;
+          releaseUrl = latest.html_url || RELEASES_URL;
+          apkUrl = latestApk?.browser_download_url || releaseUrl;
+          document.querySelectorAll('[data-version]').forEach((element) => { element.textContent = version; });
+          document.querySelectorAll('[data-release-link]').forEach((element) => { element.href = releaseUrl; });
+          document.querySelectorAll('[data-apk-link]').forEach((element) => { element.href = apkUrl; });
+          if (latestApk) setText('[data-package-size]', formatBytes(latestApk.size));
+          setText('[data-latest-downloads]', formatNumber(latestApk?.download_count || 0));
+          setText('[data-stat="downloads"]', formatNumber(totalDownloads));
+          setText('[data-stat="releases"]', formatNumber(countFromLinkHeader(response.headers.get('link'), releases.length)));
+        }
+      } catch {
+        // Keep the release values embedded in the page when GitHub returns unexpected data.
       }
     }
 
-    // Sum download counts for all APK assets across releases when available
-    const totalApkDownloads = Array.isArray(releaseListAll) && releaseListAll.length > 0
-      ? releaseListAll.reduce((acc, rel) => {
-          const assets = Array.isArray(rel.assets) ? rel.assets : [];
-          const apkSum = assets.reduce((s, a) => s + (a.name && a.name.endsWith('.apk') ? (a.download_count || 0) : 0), 0);
-          return acc + apkSum;
-        }, 0)
-      : (apkAsset ? (apkAsset.download_count || 0) : 0);
-
-    // If we couldn't determine release count earlier, try to use the full list length
-    if (releaseCountValue === '—' && Array.isArray(releaseListAll)) {
-      releaseCountValue = releaseListAll.length;
+    if (repoResult.status === 'fulfilled') {
+      try {
+        const repo = await repoResult.value.json();
+        setText('[data-stat="stars"]', formatNumber(repo.stargazers_count));
+      } catch { /* The static page keeps its last saved value. */ }
     }
 
-    // Populate UI with data fetched from GitHub
-    repoStars.textContent = (repoData.stargazers_count || 0).toLocaleString();
-    downloadCount.textContent = (totalApkDownloads || 0).toLocaleString();
-    releaseCount.textContent = releaseCountValue;
-    contributorCount.textContent = contributorCountValue;
-    latestVersion.textContent = releaseData.tag_name || 'Unknown';
-    releaseSize.textContent = apkAsset ? `${(apkAsset.size / 1024 / 1024).toFixed(1)} MB` : 'Unknown';
-    latestReleaseSummary.textContent = `${releaseData.tag_name || 'Latest'} — ${releaseData.published_at ? new Date(releaseData.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date unavailable'}`;
-    releaseNotes.textContent = releaseData.body ? releaseData.body.slice(0, 160) + '...' : 'Release notes are not available.';
-    // Keep the user-specified static APK URL as the primary download target.
-    // Only override if no static URL is set and an APK asset is present.
-    if ((!apkDownloadUrl || apkDownloadUrl.trim() === '') && apkAsset) {
-      apkDownloadUrl = apkAsset.browser_download_url;
+    if (contributorsResult.status === 'fulfilled') {
+      try {
+        const response = contributorsResult.value;
+        const contributors = await response.json();
+        setText('[data-stat="contributors"]', formatNumber(countFromLinkHeader(response.headers.get('link'), contributors.length)));
+      } catch { /* The static page keeps its last saved value. */ }
     }
 
-    repoStatus.textContent = 'GitHub data loaded.';
-  } catch (error) {
-    console.error('GitHub data fetch failed:', error);
-    setFallbackValues();
+    if (userResult.status === 'fulfilled') {
+      try {
+        const user = await userResult.value.json();
+        if (user.name) setText('[data-developer-name]', user.name);
+        if (user.bio) setText('[data-developer-bio]', user.bio);
+        const avatar = document.querySelector('.developer-section img');
+        if (avatar && user.avatar_url) avatar.src = user.avatar_url;
+      } catch { /* The static page keeps its saved developer details. */ }
+    }
+
+    const schema = document.querySelector('#app-schema');
+    if (schema) {
+      try {
+        const data = JSON.parse(schema.textContent);
+        data.downloadUrl = apkUrl;
+        data.softwareVersion = version;
+        schema.textContent = JSON.stringify(data);
+      } catch { /* Keep the valid schema embedded in the document. */ }
+    }
   }
-}
 
-fetchGitHubRelease();
+  initMobileMenu();
+  initPlayer();
+  initLyrics();
+  initScreenshotGallery();
+  initFaqTextAnimation();
+  initCursor();
+  initCopyLink();
+  initGithubData();
+})();

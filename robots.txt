@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: https://apextunes.eu.cc
+Sitemap: https://apextunes.eu.cc/sitemap.xml
