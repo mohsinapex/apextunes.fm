@@ -148,7 +148,7 @@ Building digital products, exploring new technologies, and contributing to open-
 
 ## 📜 License
 
-Refer to the repository's LICENSE file for licensing details.
+Refer to the repository's LICENSE file for licensing details !
 
 ---
 
