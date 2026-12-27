@@ -105,35 +105,6 @@ ApexTunes is an open-source Android music player built around a simple idea: a c
 
 ---
 
-## 📊 Project Milestones
-
-<div align="center">
-
-![Downloads](https://img.shields.io/badge/Downloads-499%2B-F47B65?style=for-the-badge&logo=android&logoColor=white)
-![Stars](https://img.shields.io/badge/GitHub_Stars-12-FFD700?style=for-the-badge&logo=github&logoColor=black)
-![Contributors](https://img.shields.io/badge/Contributors-3-5865F2?style=for-the-badge)
-![Releases](https://img.shields.io/badge/Releases-2-2EA44F?style=for-the-badge)
-
-<sub>Project statistics at the time of this update.</sub>
-
-</div>
-
----
-
-## 🛠️ Built With
-
-<div align="center">
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-
-</div>
-
----
-
 ## 🤝 Contributing
 
 Contributions, suggestions, and improvements are welcome!
@@ -152,7 +123,7 @@ Whether it's fixing a bug, improving the design, or suggesting a new feature, yo
 
 Found a bug or have an idea?
 
-[![Report an Issue](https://img.shields.io/badge/Report_an_Issue-F47B65?style=for-the-badge&logo=github&logoColor=white)](www.github.com/mohsinapex/apextunes.fm/issues)
+[![Report an Issue](https://img.shields.io/badge/Report_an_Issue-F47B65?style=for-the-badge&logo=github&logoColor=white)](www.github.com/mohsinapex/ApexTunes/issues)
 
 ---
 
