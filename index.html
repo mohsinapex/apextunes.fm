@@ -93,7 +93,7 @@
           <h1>Every song.<br><em>No ads.</em></h1>
           <p class="hero-lede">ApexTunes brings music, synced lyrics, offline downloads, and radio-style listening together in one open-source Android player.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://github.com/mohsinapex/ApexTunes/releases/latest" data-apk-link>
+            <a class="button button-primary" href="https://github.com/mohsinapex/ApexTunes/releases/download/v1.0.1/ApexTunes.apk" data-apk-link>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v3h14v-3"/></svg>
               <span>Download for Android</span>
               <small data-package-size>24.1 MB</small>
@@ -112,7 +112,7 @@
             <p class="player-source">Feeling This One, Twin?</p>
             <img class="player-cover" src="assets/echoes-of-silence-cover.png" alt="Artwork provided for the player preview">
             <div class="player-title-row">
-              <div><strong>The Winner Takes It All</strong><span>Song by ABBA</span></div>
+              <div><strong data-track-title>The Winner Takes It All</strong><span data-track-artist>ABBA</span></div>
               <button class="player-like" type="button" aria-label="Add to favourites" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
               </button>
@@ -120,15 +120,15 @@
             <input class="progress" type="range" min="0" max="294.426" step="0.1" value="0" aria-label="Seek through The Winner Takes It All" aria-valuetext="0:00 of 4:54" style="--played:0%">
             <div class="time-row"><span data-current-time>0:00</span><span data-total-time>4:54</span></div>
             <div class="player-controls">
-              <button type="button" aria-label="Restart track" data-restart>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-14L8 12l10 7V5Z"/></svg>
+              <button type="button" aria-label="Previous track" data-previous>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 5-8 7 8 7V5ZM7 5v14"/></svg>
               </button>
               <button class="pause" type="button" aria-label="Play preview" aria-pressed="false" data-play>
                 <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z"/></svg>
                 <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>
               </button>
-              <button type="button" aria-label="Skip to end" data-end>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l10 7-10 7V5Z"/></svg>
+              <button type="button" aria-label="Next track" data-next>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 8 7-8 7V5Zm10 0v14"/></svg>
               </button>
             </div>
           </div>
@@ -258,11 +258,11 @@
           <div><dt>Downloads</dt><dd data-latest-downloads>532</dd></div>
         </dl>
         <div class="release-actions">
-          <a class="button button-primary" href="https://github.com/mohsinapex/ApexTunes/releases/latest" data-apk-link>
+          <a class="button button-primary" href="https://github.com/mohsinapex/ApexTunes/releases/download/v1.0.1/ApexTunes.apk" data-apk-link>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v3h14v-3"/></svg>
             <span>Get APK</span>
           </a>
-          <a class="button button-dark" href="https://github.com/mohsinapex/ApexTunes/releases/latest" target="_blank" rel="noopener noreferrer" data-release-link>Release notes</a>
+          <a class="button button-dark" href="https://github.com/mohsinapex/ApexTunes/releases" target="_blank" rel="noopener noreferrer" data-release-link>Release notes</a>
         </div>
       </div>
       <div class="install-card">
@@ -307,11 +307,12 @@
   <footer class="site-footer">
     <div>
       <a class="brand footer-brand" href="#top"><img src="assets/appicon-no-bg.png" alt=""><span>ApexTunes</span></a>
-      <p>An open-source Android music player.</p>
+      <p>ApexTunes is an independent open-source project and isn’t affiliated with Google LLC. YouTube and YouTube Music are trademarks of Google LLC.
+      </p>
     </div>
     <div><strong>Product</strong><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/mohsinapex/ApexTunes/releases/latest" data-release-link>Releases</a></div>
     <div><strong>Connect</strong><a href="https://github.com/mohsinapex" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:mohsinapexx@gmail.com">Email</a></div>
-    <p class="copyright">© 2026 Mohsin Raza · GPL-3.0</p>
+    <p class="copyright">© 2027 Mohsin Raza · GPL-3.0</p>
   </footer>
 
   <script src="script.js" defer></script>

@@ -152,25 +152,41 @@
     const currentTime = document.querySelector('[data-current-time]');
     const totalTime = document.querySelector('[data-total-time]');
     const likeButton = document.querySelector('.player-like');
+    const trackTitle = document.querySelector('[data-track-title]');
+    const trackArtist = document.querySelector('[data-track-artist]');
+    const cover = document.querySelector('.player-cover');
     if (!audio || !playButton || !progress || !currentTime || !totalTime) return;
 
-    let duration = AUDIO_FALLBACK_DURATION;
+    const tracks = [
+      { title: 'The Winner Takes It All', artist: 'ABBA', file: 'assets/ABBA_-_Winner_take_it_all_(mp3.pm).mp3', duration: 294.426, cover: 'assets/echoes-of-silence-cover.png' },
+      { title: 'TU', artist: 'Talwiinder & Sanjoy', file: 'assets/TU (Official Music Video) TALWIINDER  JACKIE SHROFF  NEELAM KOTHARI  SANJOY  BHUSHAN KUMAR.mp3', duration: 132.101, artworkQuery: 'TU Talwiinder Sanjoy' },
+      { title: 'Mere Mehboob Qayamat Hogi', artist: 'Kishore Kumar', file: 'assets/Mere Mehboob Qayamat Hogi(KoshalWorld.Com).mp3', duration: 228.774, artworkQuery: 'Mere Mehboob Qayamat Hogi Kishore Kumar' },
+      { title: 'Airtel Phonk', artist: 'Mashuq Haque', file: 'assets/MASHUQ HAQUE - AIRTEL PHONK _ A. R. RAHMAN (PHONK).mp3', duration: 92.082, artworkQuery: 'Airtel Phonk Mashuq Haque' },
+      { title: 'IYKYK', artist: 'Jxggi, Dishant & Sickboi', file: 'assets/IYKYK (Visualizer) - Jxggi, Dishant, Sickboi  Inferno.mp3', duration: 155.533, artworkQuery: 'IYKYK Jxggi Dishant Sickboi Inferno' },
+      { title: 'As It Was', artist: 'Harry Styles', file: 'assets/Harry Styles - As It Was (Official Video).mp3', duration: 165.721, artworkQuery: 'As It Was Harry Styles' },
+      { title: 'Birds of a Feather (Am I Remix)', artist: 'Billie Eilish', file: 'assets/Billie_Eilish_-_Birds_Of_Feather_Am_l_Remix_(mp3.pm).mp3', duration: 311.824, artworkQuery: 'Birds of a Feather Billie Eilish' },
+      { title: 'Jhol', artist: 'Maanu & Annural Khalid', file: 'assets/Annural_Khalid_Maanu_-_Jhol_(mp3.pm).mp3', duration: 265.874, artworkQuery: 'Jhol Maanu Annural Khalid' },
+      { title: 'Guzarish', artist: 'Satinder Sartaaj', file: 'assets/Guzarish - Satinder Sartaaj.mp3', duration: 288.078, artworkQuery: 'Guzarish Satinder Sartaaj' }
+    ];
+    if (cover) cover.crossOrigin = 'anonymous';
 
-    const updateDuration = () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) duration = audio.duration;
-      progress.max = String(duration);
-      totalTime.textContent = formatTime(duration);
-      progress.setAttribute('aria-valuetext', `${formatTime(audio.currentTime)} of ${formatTime(duration)}`);
-      updateProgress();
-    };
+    let activeIndex = 0;
+    let duration = tracks[0].duration || AUDIO_FALLBACK_DURATION;
+    const artworkCache = new Map([[0, tracks[0].cover]]);
 
     const updateProgress = () => {
       const now = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
       currentTime.textContent = formatTime(now);
       progress.value = String(Math.min(now, duration));
-      const percent = duration > 0 ? Math.min(100, (now / duration) * 100) : 0;
-      progress.style.setProperty('--played', `${percent}%`);
+      progress.style.setProperty('--played', `${duration > 0 ? Math.min(100, (now / duration) * 100) : 0}%`);
       progress.setAttribute('aria-valuetext', `${formatTime(now)} of ${formatTime(duration)}`);
+    };
+
+    const updateDuration = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) duration = audio.duration;
+      progress.max = String(duration);
+      totalTime.textContent = formatTime(duration);
+      updateProgress();
     };
 
     const updatePlaybackButton = () => {
@@ -178,6 +194,52 @@
       playButton.classList.toggle('is-playing', playing);
       playButton.setAttribute('aria-pressed', String(playing));
       playButton.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+    };
+
+    const loadArtwork = async (index) => {
+      if (!cover || artworkCache.has(index)) {
+        if (cover && artworkCache.has(index)) cover.src = artworkCache.get(index);
+        return;
+      }
+      const track = tracks[index];
+      try {
+        const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(track.artworkQuery)}&entity=song&limit=8`);
+        if (!response.ok) throw new Error('Artwork lookup failed');
+        const result = await response.json();
+        const items = Array.isArray(result.results) ? result.results : [];
+        const normalizedTitle = track.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const match = items.find((item) => item.trackName?.toLowerCase().replace(/[^a-z0-9]/g, '').includes(normalizedTitle)) || items[0];
+        if (!match?.artworkUrl100) return;
+        const artwork = match.artworkUrl100.replace(/\d+x\d+bb\./, '600x600bb.');
+        artworkCache.set(index, artwork);
+        if (index === activeIndex) cover.src = artwork;
+      } catch {
+        if (index === activeIndex) cover.src = 'assets/appicon-no-bg.png';
+      }
+    };
+
+    const selectTrack = (index, autoplay = false) => {
+      activeIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[activeIndex];
+      audio.pause();
+      audio.src = track.file;
+      duration = track.duration || AUDIO_FALLBACK_DURATION;
+      progress.value = '0';
+      progress.max = String(duration);
+      progress.style.setProperty('--played', '0%');
+      currentTime.textContent = '0:00';
+      totalTime.textContent = formatTime(duration);
+      progress.setAttribute('aria-label', `Seek through ${track.title}`);
+      if (trackTitle) trackTitle.textContent = track.title;
+      if (trackArtist) trackArtist.textContent = track.artist;
+      if (cover) {
+        cover.alt = `${track.title} artwork`;
+        cover.src = artworkCache.get(activeIndex) || 'assets/appicon-no-bg.png';
+      }
+      audio.load();
+      void loadArtwork(activeIndex);
+      updatePlaybackButton();
+      if (autoplay) audio.play().catch(updatePlaybackButton);
     };
 
     playButton.addEventListener('click', async () => {
@@ -192,27 +254,25 @@
       }
     });
 
-    document.querySelector('[data-restart]')?.addEventListener('click', () => {
-      audio.currentTime = 0;
-      updateProgress();
-    });
-
-    document.querySelector('[data-end]')?.addEventListener('click', () => {
-      audio.currentTime = duration;
-      updateProgress();
-    });
-
+    document.querySelector('[data-previous]')?.addEventListener('click', () => selectTrack(activeIndex - 1, true));
+    document.querySelector('[data-next]')?.addEventListener('click', () => selectTrack(activeIndex + 1, true));
     progress.addEventListener('input', () => {
       audio.currentTime = Number(progress.value);
       updateProgress();
     });
-
     audio.addEventListener('loadedmetadata', updateDuration);
     audio.addEventListener('durationchange', updateDuration);
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('play', updatePlaybackButton);
     audio.addEventListener('pause', updatePlaybackButton);
-    audio.addEventListener('ended', updatePlaybackButton);
+    audio.addEventListener('ended', () => selectTrack(activeIndex + 1, true));
+    audio.addEventListener('error', () => {
+      duration = tracks[activeIndex].duration || AUDIO_FALLBACK_DURATION;
+      progress.max = String(duration);
+      totalTime.textContent = formatTime(duration);
+      updateProgress();
+      console.error(`Could not load player audio: ${audio.currentSrc}`);
+    });
 
     likeButton?.addEventListener('click', () => {
       const liked = likeButton.getAttribute('aria-pressed') === 'true';
@@ -229,20 +289,18 @@
     const glow = document.querySelector('[data-player-glow]');
     if (!cover || !glow) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let palette = [];
     let colorIndex = 0;
     let cycleTimer;
 
-    const paint = (color) => {
-      const colorString = `${color.r}, ${color.g}, ${color.b}`;
-      glow.style.backgroundColor = `rgba(${colorString}, 0.62)`;
-      glow.style.boxShadow = `0 0 90px 24px rgba(${colorString}, 0.34)`;
+    const paint = ({ r, g, b }) => {
+      glow.style.backgroundColor = `rgba(${r}, ${g}, ${b}, .62)`;
+      glow.style.boxShadow = `0 0 90px 24px rgba(${r}, ${g}, ${b}, .34)`;
     };
 
     const extractPalette = () => {
       if (!cover.naturalWidth || !cover.naturalHeight) return;
-
       try {
         const canvas = document.createElement('canvas');
         canvas.width = 36;
@@ -250,19 +308,18 @@
         const context = canvas.getContext('2d', { willReadFrequently: true });
         if (!context) return;
         context.drawImage(cover, 0, 0, canvas.width, canvas.height);
-
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
         const buckets = new Map();
-        for (let index = 0; index < pixels.length; index += 4 * 2) {
+
+        for (let index = 0; index < pixels.length; index += 8) {
           const r = pixels[index];
           const g = pixels[index + 1];
           const b = pixels[index + 2];
           const lightness = (r * .2126 + g * .7152 + b * .0722) / 255;
           if (lightness < .13 || lightness > .94) continue;
-
           const maximum = Math.max(r, g, b);
           const minimum = Math.min(r, g, b);
-          const saturation = maximum === 0 ? 0 : (maximum - minimum) / maximum;
+          const saturation = maximum ? (maximum - minimum) / maximum : 0;
           const key = `${Math.round(r / 32)}-${Math.round(g / 32)}-${Math.round(b / 32)}`;
           const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, score: 0 };
           bucket.r += r;
@@ -284,19 +341,17 @@
 
         palette = [];
         for (const candidate of candidates) {
-          const distinct = palette.every((color) => {
-            const distance = Math.hypot(candidate.r - color.r, candidate.g - color.g, candidate.b - color.b);
-            return distance > 48;
-          });
-          if (distinct) palette.push(candidate);
+          if (palette.every((color) => Math.hypot(candidate.r - color.r, candidate.g - color.g, candidate.b - color.b) > 48)) {
+            palette.push(candidate);
+          }
           if (palette.length === 4) break;
         }
-        if (palette.length === 0) palette = [{ r: 244, g: 125, b: 102 }];
+        if (!palette.length) palette = [{ r: 244, g: 125, b: 102 }];
 
         colorIndex = 0;
         paint(palette[colorIndex]);
         window.clearInterval(cycleTimer);
-        if (!reducedMotion && palette.length > 1) {
+        if (!reduceMotion && palette.length > 1) {
           cycleTimer = window.setInterval(() => {
             colorIndex = (colorIndex + 1) % palette.length;
             paint(palette[colorIndex]);
@@ -320,17 +375,15 @@
     ];
     const container = document.querySelector('.lyrics-lines');
     if (!container) return;
-
     let activeLine = 1;
     let activeWord = 0;
 
-    const render = () => {
+    const render = (activeLine, activeWord) => {
       container.replaceChildren(...lines.map((line, lineIndex) => {
         const paragraph = document.createElement('p');
         if (lineIndex === activeLine) paragraph.classList.add('active');
         else if (lineIndex < activeLine) paragraph.classList.add('passed');
-        const words = line.split(' ');
-        words.forEach((word, wordIndex) => {
+        line.split(' ').forEach((word, wordIndex) => {
           const span = document.createElement('span');
           span.className = 'word';
           span.textContent = word;
@@ -342,31 +395,31 @@
       }));
     };
 
-    render();
-    window.setInterval(() => {
-      activeWord = 0;
-      activeLine = (activeLine + 1) % lines.length;
-      render();
-    }, 4600);
-    window.setInterval(() => {
+    const advance = () => {
       const wordCount = lines[activeLine].split(' ').length;
-      if (activeWord < wordCount) {
-        activeWord += 1;
-        render();
+      activeWord += 1;
+      if (activeWord >= wordCount) {
+        activeLine = (activeLine + 1) % lines.length;
+        activeWord = 0;
       }
-    }, 480);
+      render(activeLine, activeWord);
+    };
+
+    render(activeLine, activeWord);
+    window.setInterval(advance, 520);
   }
 
   function initScreenshotGallery() {
     const gallery = document.querySelector('[data-gallery]');
     if (!gallery) return;
-    const move = (direction) => {
-      const firstCard = gallery.querySelector('figure');
-      const gap = Number.parseFloat(getComputedStyle(gallery).columnGap) || 14;
-      gallery.scrollBy({ left: direction * ((firstCard?.getBoundingClientRect().width || 220) + gap), behavior: 'smooth' });
+    const scrollByCard = (direction) => {
+      const card = gallery.querySelector('figure');
+      const gap = Number.parseFloat(getComputedStyle(gallery).columnGap) || 0;
+      const distance = card ? card.getBoundingClientRect().width + gap : gallery.clientWidth;
+      gallery.scrollBy({ left: direction * distance, behavior: 'smooth' });
     };
-    document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => move(-1));
-    document.querySelector('[data-gallery-next]')?.addEventListener('click', () => move(1));
+    document.querySelector('[data-gallery-prev]')?.addEventListener('click', () => scrollByCard(-1));
+    document.querySelector('[data-gallery-next]')?.addEventListener('click', () => scrollByCard(1));
   }
 
   function initFaqTextAnimation() {
@@ -374,36 +427,29 @@
       const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
       const textNodes = [];
       while (walker.nextNode()) textNodes.push(walker.currentNode);
-
       let wordIndex = 0;
-      textNodes.forEach((textNode) => {
-        const parts = textNode.textContent.match(/\s+|\S+/g);
-        if (!parts) return;
-
+      textNodes.forEach((node) => {
         const fragment = document.createDocumentFragment();
-        parts.forEach((part) => {
+        node.textContent.match(/\s+|\S+/g)?.forEach((part) => {
           if (/^\s+$/.test(part)) {
             fragment.append(document.createTextNode(part));
             return;
           }
-
           const word = document.createElement('span');
           word.className = 'faq-word';
-          word.style.setProperty('--word-delay', `${wordIndex * 24}ms`);
+          word.style.animationDelay = `${wordIndex * 18}ms`;
           word.textContent = part;
           fragment.append(word);
           wordIndex += 1;
         });
-        textNode.parentNode.replaceChild(fragment, textNode);
+        node.replaceWith(fragment);
       });
     });
   }
 
   function initCursor() {
-    const pointerMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
     const cursor = document.querySelector('.custom-cursor');
-    if (!pointerMedia.matches || !cursor) return;
-    document.documentElement.classList.add('custom-cursor-enabled');
+    if (!cursor) return;
 
     let pointerX = -100;
     let pointerY = -100;
@@ -431,8 +477,37 @@
       }
     };
 
+    let currentTheme = '';
+    const updateCursorTheme = (target) => {
+      let theme = 'coral';
+      if (target?.closest('.hero-backdrop, .player-cover, .screenshot-gallery img')) {
+        theme = 'lilac';
+      } else {
+        let element = target;
+        while (element && element !== document.documentElement) {
+          const components = getComputedStyle(element).backgroundColor.match(/[\d.]+/g)?.map(Number);
+          if (components?.length >= 3 && (components.length < 4 || components[3] > 0.05)) {
+            const linear = components.slice(0, 3).map((component) => {
+              const channel = component / 255;
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+            const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+            theme = luminance > 0.3 ? 'ink' : luminance > 0.12 ? 'lilac' : 'coral';
+            break;
+          }
+          element = element.parentElement;
+        }
+      }
+
+      if (theme !== currentTheme) {
+        cursor.dataset.theme = theme;
+        currentTheme = theme;
+      }
+    };
+
     window.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse') return;
+      document.documentElement.classList.add('custom-cursor-enabled');
       pointerX = event.clientX;
       pointerY = event.clientY;
       cursor.style.setProperty('--cursor-x', `${pointerX}px`);
@@ -448,6 +523,7 @@
 
       cursor.dataset.visible = 'true';
       const target = event.target instanceof Element ? event.target : null;
+      updateCursorTheme(target);
       cursor.dataset.hovering = String(Boolean(target?.closest('a, button, [role="button"], input, select, textarea, summary, [data-cursor-hover]')));
     }, { passive: true });
 
