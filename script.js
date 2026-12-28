@@ -6,14 +6,16 @@
   const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases/latest`;
   const AUDIO_FALLBACK_DURATION = 294.426;
+  const statValues = new WeakMap();
+  const statFrames = new WeakMap();
+  const statTargets = new WeakMap();
+  const startedCounters = new WeakSet();
 
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
     const wholeSeconds = Math.floor(seconds);
     return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, '0')}`;
   };
-
-  const formatNumber = (number) => Number(number || 0).toLocaleString();
 
   const formatBytes = (bytes) => {
     if (!Number.isFinite(bytes) || bytes <= 0) return '24.1 MB';
@@ -32,6 +34,89 @@
       element.textContent = value;
     });
   };
+
+  function animateCount(element, target) {
+    const end = Number(target);
+    if (!Number.isFinite(end)) return;
+
+    const previousFrame = statFrames.get(element);
+    if (previousFrame) cancelAnimationFrame(previousFrame);
+
+    const start = statValues.get(element) ?? (Number(element.textContent.replace(/,/g, '')) || 0);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || start === end) {
+      element.textContent = Math.round(end).toLocaleString('en-US');
+      statValues.set(element, end);
+      return;
+    }
+
+    const beganAt = performance.now();
+    const duration = 1250;
+    const frame = (now) => {
+      const progress = Math.min(1, (now - beganAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = start + (end - start) * eased;
+      element.textContent = Math.round(value).toLocaleString('en-US');
+      statValues.set(element, value);
+
+      if (progress < 1) statFrames.set(element, requestAnimationFrame(frame));
+      else {
+        element.textContent = Math.round(end).toLocaleString('en-US');
+        statValues.set(element, end);
+        statFrames.delete(element);
+      }
+    };
+
+    statFrames.set(element, requestAnimationFrame(frame));
+  }
+
+  function animateCountFor(selector, target) {
+    document.querySelectorAll(selector).forEach((element) => {
+      const value = Number(target);
+      if (!Number.isFinite(value)) return;
+      statTargets.set(element, value);
+      if (startedCounters.has(element)) animateCount(element, value);
+    });
+  }
+
+  function initCountUpStats() {
+    document.querySelectorAll('[data-stat], [data-latest-downloads]').forEach((element) => {
+      const fallback = Number(element.textContent.replace(/,/g, '')) || 0;
+      element.textContent = '0';
+      statValues.set(element, 0);
+      statTargets.set(element, fallback);
+    });
+
+    const groups = [
+      { section: document.querySelector('#stats'), selector: '[data-stat]' },
+      { section: document.querySelector('#download'), selector: '[data-latest-downloads]' }
+    ].filter(({ section }) => section);
+
+    const startGroup = ({ section, selector }) => {
+      section.querySelectorAll(selector).forEach((element) => {
+        if (startedCounters.has(element)) return;
+        startedCounters.add(element);
+        animateCount(element, statTargets.get(element) ?? 0);
+      });
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      groups.forEach(startGroup);
+      return;
+    }
+
+    const groupBySection = new Map(groups.map((group) => [group.section, group]));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const group = groupBySection.get(entry.target);
+        if (group) startGroup(group);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.25 });
+
+    groups.forEach(({ section }) => observer.observe(section));
+  }
 
   function initMobileMenu() {
     const button = document.querySelector('.menu-button');
@@ -137,6 +222,93 @@
 
     updateDuration();
     updatePlaybackButton();
+  }
+
+  function initCoverGlow() {
+    const cover = document.querySelector('.player-cover');
+    const glow = document.querySelector('[data-player-glow]');
+    if (!cover || !glow) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let palette = [];
+    let colorIndex = 0;
+    let cycleTimer;
+
+    const paint = (color) => {
+      const colorString = `${color.r}, ${color.g}, ${color.b}`;
+      glow.style.backgroundColor = `rgba(${colorString}, 0.62)`;
+      glow.style.boxShadow = `0 0 90px 24px rgba(${colorString}, 0.34)`;
+    };
+
+    const extractPalette = () => {
+      if (!cover.naturalWidth || !cover.naturalHeight) return;
+
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 36;
+        canvas.height = 36;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) return;
+        context.drawImage(cover, 0, 0, canvas.width, canvas.height);
+
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const buckets = new Map();
+        for (let index = 0; index < pixels.length; index += 4 * 2) {
+          const r = pixels[index];
+          const g = pixels[index + 1];
+          const b = pixels[index + 2];
+          const lightness = (r * .2126 + g * .7152 + b * .0722) / 255;
+          if (lightness < .13 || lightness > .94) continue;
+
+          const maximum = Math.max(r, g, b);
+          const minimum = Math.min(r, g, b);
+          const saturation = maximum === 0 ? 0 : (maximum - minimum) / maximum;
+          const key = `${Math.round(r / 32)}-${Math.round(g / 32)}-${Math.round(b / 32)}`;
+          const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0, score: 0 };
+          bucket.r += r;
+          bucket.g += g;
+          bucket.b += b;
+          bucket.count += 1;
+          bucket.score += saturation > .18 ? 1 + saturation : .4;
+          buckets.set(key, bucket);
+        }
+
+        const candidates = [...buckets.values()]
+          .map((bucket) => ({
+            r: Math.round(bucket.r / bucket.count),
+            g: Math.round(bucket.g / bucket.count),
+            b: Math.round(bucket.b / bucket.count),
+            score: bucket.score
+          }))
+          .sort((a, b) => b.score - a.score);
+
+        palette = [];
+        for (const candidate of candidates) {
+          const distinct = palette.every((color) => {
+            const distance = Math.hypot(candidate.r - color.r, candidate.g - color.g, candidate.b - color.b);
+            return distance > 48;
+          });
+          if (distinct) palette.push(candidate);
+          if (palette.length === 4) break;
+        }
+        if (palette.length === 0) palette = [{ r: 244, g: 125, b: 102 }];
+
+        colorIndex = 0;
+        paint(palette[colorIndex]);
+        window.clearInterval(cycleTimer);
+        if (!reducedMotion && palette.length > 1) {
+          cycleTimer = window.setInterval(() => {
+            colorIndex = (colorIndex + 1) % palette.length;
+            paint(palette[colorIndex]);
+          }, 1800);
+        }
+      } catch {
+        paint({ r: 244, g: 125, b: 102 });
+      }
+    };
+
+    cover.addEventListener('load', extractPalette);
+    if (cover.complete) extractPalette();
   }
 
   function initLyrics() {
@@ -340,9 +512,9 @@
           document.querySelectorAll('[data-release-link]').forEach((element) => { element.href = releaseUrl; });
           document.querySelectorAll('[data-apk-link]').forEach((element) => { element.href = apkUrl; });
           if (latestApk) setText('[data-package-size]', formatBytes(latestApk.size));
-          setText('[data-latest-downloads]', formatNumber(latestApk?.download_count || 0));
-          setText('[data-stat="downloads"]', formatNumber(totalDownloads));
-          setText('[data-stat="releases"]', formatNumber(countFromLinkHeader(response.headers.get('link'), releases.length)));
+          animateCountFor('[data-latest-downloads]', latestApk?.download_count || 0);
+          animateCountFor('[data-stat="downloads"]', totalDownloads);
+          animateCountFor('[data-stat="releases"]', countFromLinkHeader(response.headers.get('link'), releases.length));
         }
       } catch {
         // Keep the release values embedded in the page when GitHub returns unexpected data.
@@ -352,7 +524,7 @@
     if (repoResult.status === 'fulfilled') {
       try {
         const repo = await repoResult.value.json();
-        setText('[data-stat="stars"]', formatNumber(repo.stargazers_count));
+        animateCountFor('[data-stat="stars"]', repo.stargazers_count);
       } catch { /* The static page keeps its last saved value. */ }
     }
 
@@ -360,7 +532,7 @@
       try {
         const response = contributorsResult.value;
         const contributors = await response.json();
-        setText('[data-stat="contributors"]', formatNumber(countFromLinkHeader(response.headers.get('link'), contributors.length)));
+        animateCountFor('[data-stat="contributors"]', countFromLinkHeader(response.headers.get('link'), contributors.length));
       } catch { /* The static page keeps its last saved value. */ }
     }
 
@@ -387,10 +559,12 @@
 
   initMobileMenu();
   initPlayer();
+  initCoverGlow();
   initLyrics();
   initScreenshotGallery();
   initFaqTextAnimation();
   initCursor();
   initCopyLink();
+  initCountUpStats();
   initGithubData();
 })();

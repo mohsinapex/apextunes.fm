@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 
 :root {
@@ -353,8 +353,33 @@ button:focus-visible { outline: 2px solid var(--coral-bright); outline-offset: 3
 .requirements a { text-decoration: underline; }
 
 .hero-player-wrap {
+  position: relative;
+  isolation: isolate;
   align-self: end;
   margin-bottom: 58px;
+}
+
+.player-glow {
+  position: absolute;
+  z-index: 0;
+  inset: -4% -48px 10px;
+  border-radius: 48%;
+  background-color: rgba(244,125,102,.62);
+  box-shadow: 0 0 90px 24px rgba(244,125,102,.34);
+  opacity: .9;
+  filter: blur(42px);
+  transform: scale(.94);
+  pointer-events: none;
+  transition: background-color 1.65s ease, box-shadow 1.65s ease, opacity 1.65s ease;
+  animation: player-glow-breathe 7s ease-in-out infinite alternate;
+}
+
+.player-preview,
+.player-caption { position: relative; z-index: 1; }
+
+@keyframes player-glow-breathe {
+  from { transform: scale(.9); }
+  to { transform: scale(1.08); }
 }
 
 .player-preview {
@@ -1048,6 +1073,7 @@ button:focus-visible { outline: 2px solid var(--coral-bright); outline-offset: 3
   .faq-list details[open] .faq-word { animation: none !important; }
   .feature-item { transition: none !important; }
   .feature-item:hover { padding-left: 0; }
+  .player-glow { transition: none !important; animation: none !important; }
   .nav-download:hover,
   .button:hover,
   .button:active,
@@ -1062,4 +1088,3 @@ button:focus-visible { outline: 2px solid var(--coral-bright); outline-offset: 3
   .copy-button:hover,
   .copy-button:active { transform: none; box-shadow: none; }
 }
-
