@@ -405,10 +405,47 @@
     if (!pointerMedia.matches || !cursor) return;
     document.documentElement.classList.add('custom-cursor-enabled');
 
+    let pointerX = -100;
+    let pointerY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let ringFrame = 0;
+
+    const setRingPosition = () => {
+      cursor.style.setProperty('--ring-x', `${ringX}px`);
+      cursor.style.setProperty('--ring-y', `${ringY}px`);
+    };
+
+    const followPointer = () => {
+      ringX += (pointerX - ringX) * 0.2;
+      ringY += (pointerY - ringY) * 0.2;
+      setRingPosition();
+
+      if (Math.abs(pointerX - ringX) + Math.abs(pointerY - ringY) > 0.5) {
+        ringFrame = requestAnimationFrame(followPointer);
+      } else {
+        ringX = pointerX;
+        ringY = pointerY;
+        setRingPosition();
+        ringFrame = 0;
+      }
+    };
+
     window.addEventListener('pointermove', (event) => {
       if (event.pointerType !== 'mouse') return;
-      cursor.style.setProperty('--cursor-x', `${event.clientX}px`);
-      cursor.style.setProperty('--cursor-y', `${event.clientY}px`);
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      cursor.style.setProperty('--cursor-x', `${pointerX}px`);
+      cursor.style.setProperty('--cursor-y', `${pointerY}px`);
+
+      if (cursor.dataset.visible !== 'true') {
+        ringX = pointerX;
+        ringY = pointerY;
+        setRingPosition();
+      } else if (!ringFrame) {
+        ringFrame = requestAnimationFrame(followPointer);
+      }
+
       cursor.dataset.visible = 'true';
       const target = event.target instanceof Element ? event.target : null;
       cursor.dataset.hovering = String(Boolean(target?.closest('a, button, [role="button"], input, select, textarea, summary, [data-cursor-hover]')));
