@@ -166,7 +166,9 @@
       { title: 'As It Was', artist: 'Harry Styles', file: 'assets/Harry Styles - As It Was (Official Video).mp3', duration: 165.721, artworkQuery: 'As It Was Harry Styles' },
       { title: 'Birds of a Feather (Am I Remix)', artist: 'Billie Eilish', file: 'assets/Billie_Eilish_-_Birds_Of_Feather_Am_l_Remix_(mp3.pm).mp3', duration: 311.824, artworkQuery: 'Birds of a Feather Billie Eilish' },
       { title: 'Jhol', artist: 'Maanu & Annural Khalid', file: 'assets/Annural_Khalid_Maanu_-_Jhol_(mp3.pm).mp3', duration: 265.874, artworkQuery: 'Jhol Maanu Annural Khalid' },
-      { title: 'Guzarish', artist: 'Satinder Sartaaj', file: 'assets/Guzarish - Satinder Sartaaj.mp3', duration: 288.078, artworkQuery: 'Guzarish Satinder Sartaaj' }
+      { title: 'Guzarish', artist: 'Satinder Sartaaj', file: 'assets/Guzarish - Satinder Sartaaj.mp3', duration: 288.078, artworkQuery: 'Guzarish Satinder Sartaaj' },
+      { title: 'Blinding Lights', artist: 'The Weeknd', file: 'assets/The_Weeknd_-_Blinding_Lights_2019_(mp3.pm).mp3', duration: 201.665, artworkQuery: 'Blinding Lights The Weeknd' },
+      { title: 'Straight Up', artist: 'Wazir Patar & Hukam', file: 'assets/Straight Up(KoshalWorld.Com).mp3', duration: 214.753, artworkQuery: 'Straight Up Wazir Patar Hukam' }
     ];
     if (cover) cover.crossOrigin = 'anonymous';
 
