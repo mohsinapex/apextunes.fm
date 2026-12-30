@@ -168,7 +168,7 @@
       { title: 'Jhol', artist: 'Maanu & Annural Khalid', file: 'assets/Annural_Khalid_Maanu_-_Jhol_(mp3.pm).mp3', duration: 265.874, artworkQuery: 'Jhol Maanu Annural Khalid' },
       { title: 'Guzarish', artist: 'Satinder Sartaaj', file: 'assets/Guzarish - Satinder Sartaaj.mp3', duration: 288.078, artworkQuery: 'Guzarish Satinder Sartaaj' },
       { title: 'Blinding Lights', artist: 'The Weeknd', file: 'assets/The_Weeknd_-_Blinding_Lights_2019_(mp3.pm).mp3', duration: 201.665, artworkQuery: 'Blinding Lights The Weeknd' },
-      { title: 'Straight Up', artist: 'Wazir Patar & Hukam', file: 'assets/Straight Up(KoshalWorld.Com).mp3', duration: 214.753, artworkQuery: 'Straight Up Wazir Patar Hukam' }
+      { title: 'Straight Up', artist: 'Karan Aujla & MXRCI', file: 'assets/Straight Up(KoshalWorld.Com).mp3', duration: 214.753, artworkArtist: 'Karan Aujla', artworkQuery: 'Straight Up Karan Aujla MXRCI AUJLA SZN 1' }
     ];
     if (cover) cover.crossOrigin = 'anonymous';
 
@@ -209,12 +209,19 @@
         if (!response.ok) throw new Error('Artwork lookup failed');
         const result = await response.json();
         const items = Array.isArray(result.results) ? result.results : [];
-        const normalizedTitle = track.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const match = items.find((item) => item.trackName?.toLowerCase().replace(/[^a-z0-9]/g, '').includes(normalizedTitle)) || items[0];
+        const normalize = (value) => value?.toLowerCase().replace(/[^a-z0-9]/g, '') || '';
+        const normalizedTitle = normalize(track.title);
+        const titleMatches = items.filter((item) => normalize(item.trackName).includes(normalizedTitle));
+        const match = track.artworkArtist
+          ? titleMatches.find((item) => normalize(item.artistName).includes(normalize(track.artworkArtist)))
+          : titleMatches[0] || items[0];
         if (!match?.artworkUrl100) return;
         const artwork = match.artworkUrl100.replace(/\d+x\d+bb\./, '600x600bb.');
         artworkCache.set(index, artwork);
-        if (index === activeIndex) cover.src = artwork;
+        if (index === activeIndex) {
+          cover.crossOrigin = 'anonymous';
+          cover.src = artwork;
+        }
       } catch {
         if (index === activeIndex) cover.src = 'assets/appicon-no-bg.png';
       }
