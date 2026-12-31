@@ -30,6 +30,63 @@
     a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
     a { color: inherit; text-decoration: none }
     button { font: inherit; cursor: pointer }
+    /* Only replace a real mouse pointer after its first position is known. */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      display: none;
+      pointer-events: none;
+      border-radius: 50%;
+      will-change: transform;
+    }
+    .cursor-dot {
+      width: 10px;
+      height: 10px;
+      margin: -5px;
+      background: #ff7464;
+      box-shadow: 0 0 16px #ff746477;
+      z-index: 1001;
+    }
+    .cursor-ring {
+      width: 65px;
+      height: 65px;
+      margin: -32.5px;
+    }
+    /* Keep the hover animation independent of the ring's position. */
+    .cursor-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid #ff7464de;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .cursor-ring::before {
+        transition: inset .2s ease, border-color .16s ease, background-color .16s ease;
+      }
+      .cursor-dot { transition: background-color .12s ease, box-shadow .12s ease }
+    }
+    html.has-cursor, html.has-cursor * { cursor: none }
+    .has-cursor .cursor-dot, .has-cursor .cursor-ring { display: block }
+    .has-cursor:has(a:hover, button:hover) .cursor-dot {
+      background: #171515;
+      box-shadow: 0 0 14px #17151555;
+    }
+    .has-cursor:has(a:hover, button:hover) .cursor-ring::before {
+      inset: -9px;
+      border-color: #191616e6;
+      background-color: #17151515;
+    }
+    .has-cursor:has(.vinyl:hover) .cursor-dot {
+      background: #cfbaff;
+      box-shadow: 0 0 16px #c8adff77;
+    }
+    .has-cursor:has(.vinyl:hover) .cursor-ring::before {
+      border-color: #cfbaffde;
+      background-color: #cfbaff16;
+    }
     :focus-visible { outline: 3px solid white; outline-offset: 6px }
     .page {
       position: relative;
@@ -426,6 +483,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </style>
 </head>
 <body>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
   <div class="page">
     <div class="backdrop" aria-hidden="true"><div class="wall"></div></div>
     <header class="masthead">
@@ -500,12 +559,77 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </main>
   </div>
   <script>
-    // The only interactive control besides the links toggles all continuous motion.
+    // The dot tracks the mouse exactly. Only the ring eases into place.
+    const root = document.documentElement;
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine) and (forced-colors: none)');
+    let x = 0, y = 0, ringX = 0, ringY = 0;
+    let frame = 0, lastTime = 0, follow = true;
+
+    function position(element, left, top) {
+      element.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    }
+
+    function centerRing() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      ringX = x;
+      ringY = y;
+      position(ring, x, y);
+    }
+
+    // ApexTunes closes 20% of the remaining gap per 30 fps reference frame.
+    // Fractional steps preserve the same lag between frames on faster screens.
+    const referenceFrame = 1000 / 30;
+    function moveRing(time) {
+      const steps = Math.max(0, time - lastTime) / referenceFrame;
+      const ease = 1 - Math.pow(.8, steps);
+      lastTime = time;
+      ringX += (x - ringX) * ease;
+      ringY += (y - ringY) * ease;
+      if (Math.hypot(x - ringX, y - ringY) < .05) return centerRing();
+      position(ring, ringX, ringY);
+      frame = requestAnimationFrame(moveRing);
+    }
+
+    function hideCursor() {
+      root.classList.remove('has-cursor');
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    function trackPointer(event) {
+      if (event.pointerType !== 'mouse' || !finePointer.matches) return hideCursor();
+      x = event.clientX;
+      y = event.clientY;
+      position(dot, x, y);
+      if (!root.classList.contains('has-cursor') || !follow) {
+        centerRing();
+        root.classList.add('has-cursor');
+      } else if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(moveRing);
+      }
+    }
+
+    window.addEventListener('pointermove', trackPointer, { passive: true });
+    window.addEventListener('pointerdown', trackPointer, { passive: true });
+    root.addEventListener('pointerleave', hideCursor);
+    window.addEventListener('pointercancel', hideCursor);
+    window.addEventListener('blur', hideCursor);
+    window.addEventListener('pagehide', hideCursor);
+    document.addEventListener('visibilitychange', hideCursor);
+    finePointer.addEventListener?.('change', hideCursor);
+
+    // Pause the trailing effect along with the record and waveforms.
     const page = document.querySelector('.page');
     const motion = document.querySelector('.motion');
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
 
     function setMotion(paused) {
+      follow = !paused;
+      if (paused) centerRing();
       page.classList.toggle('paused', paused);
       page.classList.toggle('playing', !paused);
       motion.title = paused ? 'Play animation' : 'Pause animation';
