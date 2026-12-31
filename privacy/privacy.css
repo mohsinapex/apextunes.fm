@@ -1,0 +1,90 @@
+.privacy-page {
+  min-height: 100vh;
+  background: var(--ink);
+}
+
+.privacy-page::before { content: none; }
+
+.privacy-header { position: relative; }
+.privacy-main { position: relative; z-index: 1; }
+.privacy-hero,
+.privacy-content {
+  width: min(1120px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.privacy-hero { padding: clamp(92px, 11vw, 156px) 0 74px; }
+.privacy-kicker {
+  margin-bottom: 24px;
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.privacy-hero h1 {
+  max-width: 900px;
+  font-size: clamp(62px, 9vw, 112px);
+  line-height: .91;
+  letter-spacing: -.075em;
+}
+.privacy-hero h1 span { color: var(--coral); }
+.privacy-intro {
+  max-width: 720px;
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.65;
+}
+.privacy-updated {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.privacy-content { padding: 4px 0 100px; }
+.privacy-section {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 760px);
+  gap: 22px;
+  padding: 36px 0 40px;
+  border-top: 1px solid var(--line);
+}
+.privacy-index {
+  padding-top: 8px;
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.privacy-section h2 {
+  margin-bottom: 14px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.privacy-section p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.privacy-section p + p { margin-top: 16px; }
+.privacy-section strong { color: rgba(255,255,255,.9); }
+.privacy-section a {
+  color: var(--coral);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+.privacy-section a:hover { color: #fff; }
+.privacy-page .site-footer { z-index: 1; }
+
+@media (max-width: 760px) {
+  .privacy-hero,
+  .privacy-content { width: calc(100% - 40px); }
+  .privacy-hero { padding: 82px 0 54px; }
+  .privacy-hero h1 { font-size: clamp(56px, 13vw, 82px); }
+  .privacy-intro { margin-top: 24px; }
+  .privacy-content { padding-bottom: 68px; }
+  .privacy-section { grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 28px 0 32px; }
+  .privacy-section p { font-size: 15px; }
+}
